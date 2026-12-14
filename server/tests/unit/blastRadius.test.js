@@ -32,19 +32,28 @@ describe('getBlastRadius against sample-project fixture', () => {
 
   it('computes blast radius for d.js (diamond)', () => {
     const result = getBlastRadius(graph.edges, 'd.js');
-    const total = [...result.direct, ...result.transitive.map((t) => t.file)].sort();
+    const total = result.transitive.map((t) => t.file).sort();
 
     expect([...result.direct].sort()).toEqual(['b.js', 'c.js']);
-    expect(result.transitive).toEqual([{ file: 'a.js', depth: 2 }]);
+    expect(
+      [...result.transitive].sort((a, b) => a.file.localeCompare(b.file))
+    ).toEqual([
+      { file: 'a.js', depth: 2 },
+      { file: 'b.js', depth: 1 },
+      { file: 'c.js', depth: 1 },
+    ]);
     expect(total).toEqual(['a.js', 'b.js', 'c.js']);
   });
 
   it('computes blast radius for utils/helper.js (folder index.js re-export)', () => {
     const result = getBlastRadius(graph.edges, 'utils/helper.js');
-    const total = [...result.direct, ...result.transitive.map((t) => t.file)].sort();
+    const total = result.transitive.map((t) => t.file).sort();
 
     expect(result.direct).toEqual(['utils/index.js']);
-    expect(result.transitive).toEqual([{ file: 'a.js', depth: 2 }]);
+    expect(result.transitive).toEqual([
+      { file: 'utils/index.js', depth: 1 },
+      { file: 'a.js', depth: 2 },
+    ]);
     expect(total).toEqual(['a.js', 'utils/index.js']);
   });
 
@@ -53,7 +62,7 @@ describe('getBlastRadius against sample-project fixture', () => {
 
     expect(result).toEqual({
       direct: ['y.js'],
-      transitive: [],
+      transitive: [{ file: 'y.js', depth: 1 }],
     });
   });
 

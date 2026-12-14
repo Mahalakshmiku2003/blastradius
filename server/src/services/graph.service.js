@@ -132,9 +132,8 @@ export function getBlastRadius(edges, targetFile) {
 
       if (nextDepth === 1) {
         direct.push(dependent);
-      } else {
-        transitive.push({ file: dependent, depth: nextDepth });
       }
+      transitive.push({ file: dependent, depth: nextDepth });
 
       queue.push({ file: dependent, depth: nextDepth });
     }

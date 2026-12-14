@@ -7,6 +7,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL').default('http://localhost:5173'),
   LLM_API_KEY: z.string().optional().default(''),
+  LLM_MODEL: z.string().optional().default('gemini-3.8-flash'),
 });
 
 const parsed = envSchema.safeParse(process.env);

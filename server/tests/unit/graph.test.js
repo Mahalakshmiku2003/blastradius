@@ -129,14 +129,23 @@ describe('graph.service', () => {
       const result = getBlastRadius(graph.edges, 'd.js');
 
       expect([...result.direct].sort()).toEqual(['b.js', 'c.js']);
-      expect(result.transitive).toEqual([{ file: 'a.js', depth: 2 }]);
+      expect(
+        [...result.transitive].sort((a, b) => a.file.localeCompare(b.file))
+      ).toEqual([
+        { file: 'a.js', depth: 2 },
+        { file: 'b.js', depth: 1 },
+        { file: 'c.js', depth: 1 },
+      ]);
     });
 
     it('computes direct and transitive dependents for utils/helper.js', () => {
       const result = getBlastRadius(graph.edges, 'utils/helper.js');
 
       expect(result.direct).toEqual(['utils/index.js']);
-      expect(result.transitive).toEqual([{ file: 'a.js', depth: 2 }]);
+      expect(result.transitive).toEqual([
+        { file: 'utils/index.js', depth: 1 },
+        { file: 'a.js', depth: 2 },
+      ]);
     });
 
     it('handles circular dependencies without infinite loops or including the target', () => {
@@ -144,16 +153,20 @@ describe('graph.service', () => {
 
       expect(result).toEqual({
         direct: ['y.js'],
-        transitive: [],
+        transitive: [{ file: 'y.js', depth: 1 }],
       });
     });
 
-    it('returns empty direct and transitive lists for isolated and entry files', () => {
+    it('returns empty direct and transitive lists for isolated, entry, and non-existent files', () => {
       expect(getBlastRadius(graph.edges, 'isolated.js')).toEqual({
         direct: [],
         transitive: [],
       });
       expect(getBlastRadius(graph.edges, 'a.js')).toEqual({
+        direct: [],
+        transitive: [],
+      });
+      expect(getBlastRadius(graph.edges, 'does-not-exist.js')).toEqual({
         direct: [],
         transitive: [],
       });

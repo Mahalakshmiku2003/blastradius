@@ -138,4 +138,64 @@ describe('extractImports', () => {
       error: null,
     });
   });
+
+  it('parses .ts files with angle-bracket casts and generic arrow functions without JSX conflict', () => {
+    const tsCode = `
+      import { format } from './format';
+
+      const raw: unknown = 'hello';
+      const str = <string>raw;
+      const identity = <T>(x: T): T => x;
+
+      export const out = identity(format(str));
+    `;
+
+    const result = extractImports(tsCode, 'src/cast.ts');
+
+    expect(result).toEqual({
+      imports: ['./format'],
+      error: null,
+    });
+  });
+
+  it('parses .tsx files with both TypeScript and JSX', () => {
+    const tsxCode = `
+      import React from 'react';
+      import { Badge } from './Badge';
+
+      interface PanelProps {
+        title: string;
+      }
+
+      export const Panel = ({ title }: PanelProps) => (
+        <section>
+          <Badge text={title} />
+        </section>
+      );
+    `;
+
+    const result = extractImports(tsxCode, 'src/Panel.tsx');
+
+    expect(result).toEqual({
+      imports: ['react', './Badge'],
+      error: null,
+    });
+  });
+
+  it('parses .js files containing JSX', () => {
+    const jsWithJsx = `
+      import Header from './Header';
+
+      export function Page() {
+        return <Header title="Home" />;
+      }
+    `;
+
+    const result = extractImports(jsWithJsx, 'src/Page.js');
+
+    expect(result).toEqual({
+      imports: ['./Header'],
+      error: null,
+    });
+  });
 });

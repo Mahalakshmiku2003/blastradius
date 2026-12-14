@@ -38,6 +38,14 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  // Express body-parser throws entity.parse.failed on malformed JSON payloads.
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Invalid JSON request body',
+    });
+  }
+
   if (!isProduction) {
     console.error('Unhandled error:', err);
   }

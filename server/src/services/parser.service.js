@@ -1,8 +1,25 @@
+import path from 'node:path';
 import { parse } from '@babel/parser';
 import traverseModule from '@babel/traverse';
 
 // @babel/traverse is published as CommonJS; in Node ES modules its function sits on .default.
 const traverse = traverseModule.default ?? traverseModule;
+
+/**
+ * Select Babel parser plugins based on file extension so plain .ts files
+ * do not misread angle-bracket casts (<T>val) or generic arrows as JSX.
+ */
+function getPluginsForFile(filePath) {
+  const ext = path.posix.extname(filePath.toLowerCase());
+
+  if (ext === '.ts' || ext === '.mts' || ext === '.cts') {
+    return ['typescript'];
+  }
+  if (ext === '.tsx') {
+    return ['typescript', 'jsx'];
+  }
+  return ['jsx'];
+}
 
 /**
  * Extract unique module specifiers imported or re-exported by a JS/TS/JSX/TSX source string.
@@ -22,7 +39,7 @@ export function extractImports(sourceCode, filePath = '') {
     ast = parse(sourceCode, {
       // 'unambiguous' lets Babel auto-detect ESM vs CommonJS scripts.
       sourceType: 'unambiguous',
-      plugins: ['jsx', 'typescript'],
+      plugins: getPluginsForFile(filePath),
       sourceFilename: filePath || undefined,
     });
   } catch (err) {

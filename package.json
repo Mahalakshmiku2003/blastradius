@@ -1,0 +1,13 @@
+{
+  "name": "blastradius",
+  "private": true,
+  "description": "Root workspace scripts for BlastRadius server and client",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test:server": "npm --prefix server test",
+    "lint:all": "npm --prefix server run lint && npm --prefix client run lint",
+    "build:client": "npm --prefix client run build"
+  }
+}
