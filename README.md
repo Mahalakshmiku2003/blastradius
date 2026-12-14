@@ -267,9 +267,3 @@ I used the **Code0** VS Code extension for debugging, integrating the frontend w
 - **Only JS/TS source files** are analyzed. CSS, JSON and asset imports are not tracked.
 - **Monorepos and workspaces** are not supported.
 - **Limits:** up to 300 files per scan and 200 KB per file.
-- **Files with syntax errors** stay in the graph with no outgoing edges and are listed as skipped.
-- **The risk level is a heuristic** (share of files affected), not a measure of how dangerous a change is.
-- **Large graphs** become hard to read, and the layout is intentionally simple.
-- **AI output can be imperfect.** It is validated and filtered, but it only sees the graph structure and import lines, not full source code, and it does not run any tests.
-- **No authentication:** scans are visible to anyone using the instance.
-- [Add anything else you actually found while testing]
