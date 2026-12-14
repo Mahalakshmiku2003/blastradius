@@ -1,5 +1,8 @@
 export default [
   {
+    ignores: ['tests/fixtures/**'],
+  },
+  {
     files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
