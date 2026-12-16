@@ -23,6 +23,14 @@ if (env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
+app.get('/', (_req, res) => {
+  res.json({
+    name: 'BlastRadius API',
+    status: 'ok',
+    docs: 'See /api/health',
+  });
+});
+
 app.use('/api', healthRoutes);
 app.use('/api/scans', scanRoutes);
 
