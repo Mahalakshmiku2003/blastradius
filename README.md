@@ -5,6 +5,13 @@
 
 
 ---
+## Live Demo
+
+- **Web App:** [blastradiuss.vercel.app](https://blastradiuss.vercel.app/)
+- **Backend API:** [blastradius-rdnf.onrender.com](https://blastradius-rdnf.onrender.com/) ([Health Check](https://blastradius-rdnf.onrender.com/api/health))
+
+> **Note:** You can click **"Try the demo project"** on the home page to explore a pre-loaded project without uploading a folder.
+---
 
 ## Table of Contents
 
