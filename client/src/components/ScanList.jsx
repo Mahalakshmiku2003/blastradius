@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import LoadingSpinner from './LoadingSpinner';
-import ErrorBanner from './ErrorBanner';
+import { Button, Card, EmptyState, ErrorMessage, Skeleton } from './ui';
 
-function ScanList({ scans, loading, error, onDelete }) {
+function ScanList({ scans, loading, error, onDelete, onRetry }) {
   function handleDelete(scan) {
     const confirmed = window.confirm(`Delete scan "${scan.name}"? This cannot be undone.`);
     if (confirmed) {
@@ -11,14 +10,17 @@ function ScanList({ scans, loading, error, onDelete }) {
   }
 
   return (
-    <section className="card">
+    <Card>
       <h2>Previous Scans</h2>
 
-      {loading && <LoadingSpinner label="Loading scans..." />}
-      {!loading && <ErrorBanner message={error} />}
+      {loading && <Skeleton lines={3} />}
+      {!loading && <ErrorMessage message={error} onRetry={onRetry} />}
 
       {!loading && !error && scans.length === 0 && (
-        <p className="empty-state">No scans yet. Upload a JS/TS folder above to get started.</p>
+        <EmptyState
+          title="No scans yet"
+          description="Try the demo project or upload a JS/TS folder above to get started."
+        />
       )}
 
       {!loading && scans.length > 0 && (
@@ -36,19 +38,15 @@ function ScanList({ scans, loading, error, onDelete }) {
                 <Link to={`/scans/${scan.id}`} className="btn btn-secondary">
                   Open
                 </Link>
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={() => handleDelete(scan)}
-                >
+                <Button variant="danger" onClick={() => handleDelete(scan)}>
                   Delete
-                </button>
+                </Button>
               </div>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }
 

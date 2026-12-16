@@ -1,5 +1,4 @@
-import LoadingSpinner from './LoadingSpinner';
-import ErrorBanner from './ErrorBanner';
+import { Badge, Button, Card, EmptyState, ErrorMessage, Skeleton } from './ui';
 import AnalysisCard from './AnalysisCard';
 
 function ImpactPanel({
@@ -15,27 +14,30 @@ function ImpactPanel({
 }) {
   if (!selectedFile) {
     return (
-      <aside className="card impact-panel">
+      <Card as="aside" className="impact-panel">
         <h2>Impact Details</h2>
-        <p className="empty-state">Select a file node in the graph to view its blast radius.</p>
-      </aside>
+        <EmptyState
+          title="No file selected"
+          description="Select a file node in the graph to inspect its blast radius."
+        />
+      </Card>
     );
   }
 
   return (
-    <aside className="card impact-panel">
+    <Card as="aside" className="impact-panel">
       <h2>Impact Details</h2>
       <p className="selected-file-label">
-        Selected: <code>{selectedFile}</code>
+        Selected: <code className="mono-path">{selectedFile}</code>
       </p>
 
-      {impactLoading && <LoadingSpinner label="Computing blast radius..." />}
-      <ErrorBanner message={impactError} />
+      {impactLoading && <Skeleton lines={4} />}
+      <ErrorMessage message={impactError} onRetry={() => onSelectFile(selectedFile)} />
 
       {!impactLoading && impact && (
         <div className="impact-body">
           <div className="impact-metrics">
-            <span className={`risk-badge risk-${impact.risk}`}>{impact.risk} risk</span>
+            <Badge variant={impact.risk}>{impact.risk} risk</Badge>
             <span>
               <strong>{impact.affectedCount}</strong> / {impact.totalFiles} files (
               {impact.percentAffected}%)
@@ -86,23 +88,17 @@ function ImpactPanel({
           </div>
 
           <div className="explain-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={explaining}
-              onClick={onExplain}
-            >
-              {explaining ? 'Explaining...' : 'Explain impact'}
-            </button>
-            {explaining && <LoadingSpinner label="Generating explanation..." />}
+            <Button variant="primary" loading={explaining} onClick={onExplain}>
+              {explaining ? 'Generating explanation...' : 'Explain impact'}
+            </Button>
           </div>
 
-          <ErrorBanner message={explainError} />
+          <ErrorMessage message={explainError} onRetry={onExplain} />
 
           {latestAnalysis && <AnalysisCard analysis={latestAnalysis} />}
         </div>
       )}
-    </aside>
+    </Card>
   );
 }
 

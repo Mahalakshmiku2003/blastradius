@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
 import { useScans } from '../hooks/useScans';
 import { filterSelectedFiles, formatBytes, MAX_UPLOAD_FILES } from '../utils/fileFilter';
-import ErrorBanner from '../components/ErrorBanner';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { Button, Card, ErrorMessage } from '../components/ui';
 import ScanList from '../components/ScanList';
 
 function UploadPage() {
@@ -21,6 +20,7 @@ function UploadPage() {
     createScan,
     createDemoScan,
     deleteScan,
+    refresh,
   } = useScans();
 
   const [healthStatus, setHealthStatus] = useState('loading');
@@ -101,7 +101,7 @@ function UploadPage() {
 
   return (
     <div className="page-stack">
-      <section className="card">
+      <Card>
         <h1>Upload Project</h1>
         <p className="subtitle">
           Select a JS/TS project folder to map its dependency graph and inspect blast radius.
@@ -122,17 +122,16 @@ function UploadPage() {
             </p>
           </div>
           <div className="demo-banner-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
+            <Button
+              variant="primary"
               onClick={handleDemoClick}
-              disabled={creatingDemo || uploading}
+              loading={creatingDemo}
+              disabled={uploading}
             >
-              {creatingDemo ? 'Loading Demo...' : 'Try the demo project'}
-            </button>
-            {creatingDemo && <LoadingSpinner label="Preparing demo project..." />}
+              {creatingDemo ? 'Preparing demo project...' : 'Try the demo project'}
+            </Button>
           </div>
-          <ErrorBanner message={demoError} />
+          <ErrorMessage message={demoError} onRetry={handleDemoClick} />
         </div>
 
         <form className="upload-form" onSubmit={handleSubmit}>
@@ -168,27 +167,32 @@ function UploadPage() {
           )}
 
           {noValidFiles && (
-            <ErrorBanner message="No valid JS/TS files found (.js, .jsx, .ts, .tsx, .mjs, .cjs)." />
+            <ErrorMessage message="No valid JS/TS files found (.js, .jsx, .ts, .tsx, .mjs, .cjs)." />
           )}
 
           {tooManyFiles && (
-            <ErrorBanner
+            <ErrorMessage
               message={`Too many files selected (${fileCount}). Maximum allowed is ${MAX_UPLOAD_FILES}.`}
             />
           )}
 
-          <ErrorBanner message={uploadError} />
+          <ErrorMessage message={uploadError} />
 
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
-              {uploading ? 'Analyzing...' : 'Analyze Project'}
-            </button>
-            {uploading && <LoadingSpinner label="Uploading and building dependency graph..." />}
+            <Button type="submit" variant="primary" loading={uploading} disabled={!canSubmit}>
+              {uploading ? 'Analyzing project...' : 'Analyze Project'}
+            </Button>
           </div>
         </form>
-      </section>
+      </Card>
 
-      <ScanList scans={scans} loading={loading} error={error} onDelete={deleteScan} />
+      <ScanList
+        scans={scans}
+        loading={loading}
+        error={error}
+        onDelete={deleteScan}
+        onRetry={refresh}
+      />
     </div>
   );
 }

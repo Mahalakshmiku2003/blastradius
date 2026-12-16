@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useScanDetail } from '../hooks/useScanDetail';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ErrorBanner from '../components/ErrorBanner';
+import { Card, EmptyState, ErrorMessage, Skeleton, Spinner } from '../components/ui';
 import ScanSummary from '../components/ScanSummary';
 import GraphView from '../components/GraphView';
 import ImpactPanel from '../components/ImpactPanel';
@@ -30,22 +29,23 @@ function ScanPage() {
 
   if (loading) {
     return (
-      <section className="card">
-        <LoadingSpinner label="Loading scan..." />
-      </section>
+      <Card className="page-stack">
+        <Spinner label="Loading scan..." />
+        <Skeleton lines={4} />
+      </Card>
     );
   }
 
   if (error || !scan) {
     return (
-      <section className="card page-stack">
-        <ErrorBanner message={error || 'Scan could not be loaded.'} />
+      <Card className="page-stack">
+        <ErrorMessage message={error || 'Scan could not be loaded.'} />
         <div>
           <Link to="/" className="btn btn-secondary">
             Back to Upload
           </Link>
         </div>
-      </section>
+      </Card>
     );
   }
 
@@ -88,12 +88,13 @@ function ScanPage() {
         />
       </div>
 
-      <section className="card">
+      <Card>
         <h2>Past Analyses ({analyses.length})</h2>
         {analyses.length === 0 ? (
-          <p className="empty-state">
-            No saved analyses yet. Click a file and press &quot;Explain impact&quot; to create one.
-          </p>
+          <EmptyState
+            title="No saved analyses yet"
+            description='Click a file node and press "Explain impact" to generate and save an analysis.'
+          />
         ) : (
           <div className="analyses-list">
             {analyses.map((analysis) => (
@@ -101,7 +102,7 @@ function ScanPage() {
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

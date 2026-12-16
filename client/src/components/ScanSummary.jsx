@@ -1,8 +1,10 @@
+import { Card } from './ui';
+
 function ScanSummary({ scan, selectedCycleIndex, onSelectCycle }) {
   const { stats, skipped = [], unresolved = [], cycles = [] } = scan;
 
   return (
-    <section className="card">
+    <Card>
       <div className="summary-header">
         <div>
           <h1>{scan.name}</h1>
@@ -79,7 +81,7 @@ function ScanSummary({ scan, selectedCycleIndex, onSelectCycle }) {
           </div>
         </details>
       )}
-    </section>
+    </Card>
   );
 }
 

@@ -1,3 +1,5 @@
+import { Badge } from './ui';
+
 function AnalysisCard({ analysis }) {
   const { targetFile, risk, ai, source, createdAt } = analysis;
   const sourceLabel = source === 'llm' ? 'AI generated' : 'Fallback (rule-based)';
@@ -12,8 +14,8 @@ function AnalysisCard({ analysis }) {
           )}
         </div>
         <div className="analysis-badges">
-          <span className={`risk-badge risk-${risk}`}>{risk}</span>
-          <span className={`source-badge source-${source}`}>{sourceLabel}</span>
+          <Badge variant={risk}>{risk}</Badge>
+          <Badge variant={source === 'llm' ? 'accent' : 'neutral'}>{sourceLabel}</Badge>
         </div>
       </div>
 
