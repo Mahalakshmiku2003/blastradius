@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useScanDetail } from '../hooks/useScanDetail';
 import { Card, EmptyState, ErrorMessage, Skeleton, Spinner } from '../components/ui';
@@ -22,10 +22,23 @@ function ScanPage() {
     explaining,
     explainError,
     selectFile,
+    clearSelection,
     explainImpact,
   } = useScanDetail(id);
 
   const [selectedCycleIndex, setSelectedCycleIndex] = useState(null);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        clearSelection();
+        setSelectedCycleIndex(null);
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [clearSelection]);
 
   if (loading) {
     return (
@@ -69,6 +82,7 @@ function ScanPage() {
         <GraphView
           nodes={scan.nodes}
           edges={scan.edges}
+          externals={scan.externals}
           selectedFile={selectedFile}
           impact={impact}
           highlightedCycle={highlightedCycle}

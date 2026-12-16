@@ -77,6 +77,14 @@ export function useScanDetail(scanId) {
     [scanId]
   );
 
+  const clearSelection = useCallback(() => {
+    setSelectedFile('');
+    setImpact(null);
+    setImpactError('');
+    setExplainError('');
+    setLatestAnalysis(null);
+  }, []);
+
   const explainImpact = useCallback(async () => {
     if (!selectedFile) {
       return;
@@ -111,6 +119,7 @@ export function useScanDetail(scanId) {
     explaining,
     explainError,
     selectFile,
+    clearSelection,
     explainImpact,
   };
 }

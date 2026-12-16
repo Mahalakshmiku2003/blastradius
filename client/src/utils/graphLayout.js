@@ -10,6 +10,17 @@ export function getFileBaseName(filePath) {
 }
 
 /**
+ * Extract the folder path from a relative POSIX path (e.g. "src/utils/helper.js" -> "src/utils").
+ */
+export function getFolderPath(filePath) {
+  const lastSlash = filePath.lastIndexOf('/');
+  if (lastSlash === -1) {
+    return '';
+  }
+  return filePath.slice(0, lastSlash);
+}
+
+/**
  * Compute a simple layered (x, y) layout for dependency graph nodes.
  * Layer 0 holds entry files (nothing imports them, or cycle roots), and each
  * imported dependency is placed in a deeper layer, safe against cycles.
