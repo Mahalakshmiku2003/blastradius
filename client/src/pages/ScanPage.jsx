@@ -30,16 +30,28 @@ function ScanPage() {
   const [selectedCycleIndex, setSelectedCycleIndex] = useState(null);
 
   useEffect(() => {
+    document.title = scan?.name ? `${scan.name} — BlastRadius` : 'Scan — BlastRadius';
+  }, [scan?.name]);
+
+  useEffect(() => {
     if (explainError) {
       showToast({ type: 'error', message: explainError });
     }
   }, [explainError, showToast]);
 
   useEffect(() => {
+    document.title = scan?.name ? `${scan.name} — BlastRadius` : 'Scan — BlastRadius';
+  }, [scan?.name]);
+
+  useEffect(() => {
     if (impactError) {
       showToast({ type: 'error', message: impactError });
     }
   }, [impactError, showToast]);
+
+  useEffect(() => {
+    document.title = scan?.name ? `${scan.name} — BlastRadius` : 'Scan — BlastRadius';
+  }, [scan?.name]);
 
   useEffect(() => {
     function handleKeyDown(event) {

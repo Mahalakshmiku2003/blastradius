@@ -1,12 +1,18 @@
 import Button from './Button';
 
-function sanitizeErrorText(raw) {
+export function sanitizeErrorText(raw) {
   if (typeof raw !== 'string') {
     return 'Something went wrong. Please try again.';
   }
   const trimmed = raw.trim();
   if (!trimmed) {
     return '';
+  }
+  if (trimmed === 'Network Error') {
+    return 'Unable to reach the server. Please check your connection and try again.';
+  }
+  if (/^Request failed with status code \d+/i.test(trimmed)) {
+    return 'The server could not complete that request. Please try again.';
   }
   // Never expose multi-line stack traces or raw JSON payloads in UI banners.
   if (trimmed.startsWith('{') || trimmed.startsWith('[') || /\bat\s+\S+\s+\(/.test(trimmed)) {

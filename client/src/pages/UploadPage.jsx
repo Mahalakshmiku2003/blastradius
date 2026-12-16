@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useScans } from '../hooks/useScans';
 import {
@@ -16,6 +16,10 @@ function UploadPage() {
   const navigate = useNavigate();
   const folderInputRef = useRef(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    document.title = 'BlastRadius — Dependency Graph & Blast Radius Analyzer';
+  }, []);
   const {
     scans,
     loading,

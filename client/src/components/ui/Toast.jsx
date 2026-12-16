@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useState } from 'react';
+import { sanitizeErrorText } from './ErrorMessage';
 
 const ToastContext = createContext(null);
 
@@ -11,11 +12,12 @@ export function ToastProvider({ children }) {
 
   const showToast = useCallback(
     ({ type = 'success', message, duration = 3500 }) => {
-      if (!message) {
+      const text = type === 'error' ? sanitizeErrorText(message) : message;
+      if (!text) {
         return;
       }
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev, { id, type, message }]);
+      setToasts((prev) => [...prev, { id, type, message: text }]);
 
       window.setTimeout(() => {
         dismissToast(id);

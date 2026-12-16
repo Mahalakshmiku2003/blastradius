@@ -72,6 +72,7 @@ function ScanSummary({ scan, selectedCycleIndex, onSelectCycle }) {
                   key={cycle.join('->')}
                   type="button"
                   className={`cycle-chip ${isActive ? 'cycle-chip-active' : ''}`}
+                  aria-pressed={isActive}
                   onClick={() => onSelectCycle(isActive ? null : index)}
                 >
                   {cycle.join(' → ')} → {cycle[0]}

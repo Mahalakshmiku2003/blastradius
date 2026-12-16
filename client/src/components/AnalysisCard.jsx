@@ -58,7 +58,7 @@ function AnalysisCard({ analysis }) {
     <article className="analysis-card">
       <div className="analysis-card-header">
         <div className="analysis-badges">
-          <Badge variant={risk}>{risk}</Badge>
+          <Badge variant={risk}>{risk} risk</Badge>
           <span title={sourceTooltip}>
             <Badge variant={isLlm ? 'accent' : 'neutral'}>{sourceLabel}</Badge>
           </span>
