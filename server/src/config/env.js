@@ -5,7 +5,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
-  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL').default('http://localhost:5173'),
+  CLIENT_URL: z
+    .string()
+    .url('CLIENT_URL must be a valid URL')
+    .default('http://localhost:5173')
+    .transform((url) => url.replace(/\/+$/, '')),
   LLM_API_KEY: z.string().optional().default(''),
   LLM_MODEL: z.string().optional().default('gemini-3.8-flash'),
 });
