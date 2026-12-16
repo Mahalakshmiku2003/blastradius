@@ -385,6 +385,11 @@ summary:focus-visible,
   border-color: var(--color-accent-border);
 }
 
+.badge-lg {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+}
+
 .loading-state {
   display: inline-flex;
   align-items: center;
@@ -1079,6 +1084,81 @@ summary:focus-visible,
   gap: var(--space-3);
 }
 
+.impact-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.impact-file-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.impact-file-name {
+  margin: 0;
+  font-size: 1.15rem;
+  word-break: break-word;
+}
+
+.impact-file-folder {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  word-break: break-word;
+}
+
+.impact-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.impact-stat {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.impact-stat-label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.impact-stat-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dependent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.collapse-toggle {
+  margin-top: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.explain-skeleton {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+}
+
 .selected-file-label {
   margin: 0;
   font-size: 0.9rem;
@@ -1186,6 +1266,124 @@ summary:focus-visible,
   margin: 0;
   padding-left: 1.2rem;
   font-size: 0.9rem;
+}
+
+.analysis-header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checklist-label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.checklist-box {
+  margin-top: 3px;
+}
+
+/* Past Analyses Collapsible List */
+.past-analyses-summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.past-analyses-summary h2 {
+  display: inline-block;
+  margin: 0;
+}
+
+.past-analyses-list {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.past-analysis-item {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+}
+
+.past-analysis-row {
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+
+.past-analysis-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.past-analysis-body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 360px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.toast-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: var(--color-success-border);
+}
+
+.toast-error {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
 }
 
 /* Responsive Breakpoints (down to tablet and narrow screens) */

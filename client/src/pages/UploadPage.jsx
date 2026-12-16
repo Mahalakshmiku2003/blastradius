@@ -7,7 +7,7 @@ import {
   formatBytes,
   MAX_UPLOAD_FILES,
 } from '../utils/fileFilter';
-import { Button, Card, ErrorMessage } from '../components/ui';
+import { Button, Card, ErrorMessage, useToast } from '../components/ui';
 import ScanList from '../components/ScanList';
 
 const PREVIEW_FILE_LIMIT = 5;
@@ -15,6 +15,7 @@ const PREVIEW_FILE_LIMIT = 5;
 function UploadPage() {
   const navigate = useNavigate();
   const folderInputRef = useRef(null);
+  const { showToast } = useToast();
   const {
     scans,
     loading,
@@ -143,6 +144,11 @@ function UploadPage() {
     }
   }
 
+  async function handleDeleteScan(scanId) {
+    await deleteScan(scanId);
+    showToast({ type: 'success', message: 'Scan deleted' });
+  }
+
   return (
     <div className="page-stack">
       <Card className="hero-card">
@@ -264,7 +270,7 @@ function UploadPage() {
         scans={scans}
         loading={loading}
         error={error}
-        onDelete={deleteScan}
+        onDelete={handleDeleteScan}
         onRetry={refresh}
       />
     </div>

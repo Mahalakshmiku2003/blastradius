@@ -62,7 +62,7 @@ function ScanSummary({ scan, selectedCycleIndex, onSelectCycle }) {
       )}
 
       {cycles.length > 0 && (
-        <details className="summary-details" open>
+        <details className="summary-details">
           <summary>Circular dependencies ({cycles.length})</summary>
           <div className="cycle-list">
             {cycles.map((cycle, index) => {

@@ -1,13 +1,29 @@
 import Button from './Button';
 
+function sanitizeErrorText(raw) {
+  if (typeof raw !== 'string') {
+    return 'Something went wrong. Please try again.';
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return '';
+  }
+  // Never expose multi-line stack traces or raw JSON payloads in UI banners.
+  if (trimmed.startsWith('{') || trimmed.startsWith('[') || /\bat\s+\S+\s+\(/.test(trimmed)) {
+    return 'An unexpected server error occurred. Please try again.';
+  }
+  return trimmed.split('\n')[0];
+}
+
 function ErrorMessage({ message, onRetry, retryLabel = 'Retry', className = '' }) {
-  if (!message) {
+  const friendly = sanitizeErrorText(message);
+  if (!friendly) {
     return null;
   }
 
   return (
     <div className={`error-message ${className}`.trim()} role="alert">
-      <p className="error-message-text">{message}</p>
+      <p className="error-message-text">{friendly}</p>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
           {retryLabel}

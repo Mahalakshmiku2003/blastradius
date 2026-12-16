@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useScanDetail } from '../hooks/useScanDetail';
-import { Card, EmptyState, ErrorMessage, Skeleton, Spinner } from '../components/ui';
+import { Badge, Card, EmptyState, ErrorMessage, Skeleton, Spinner, useToast } from '../components/ui';
 import ScanSummary from '../components/ScanSummary';
 import GraphView from '../components/GraphView';
 import ImpactPanel from '../components/ImpactPanel';
@@ -26,7 +26,20 @@ function ScanPage() {
     explainImpact,
   } = useScanDetail(id);
 
+  const { showToast } = useToast();
   const [selectedCycleIndex, setSelectedCycleIndex] = useState(null);
+
+  useEffect(() => {
+    if (explainError) {
+      showToast({ type: 'error', message: explainError });
+    }
+  }, [explainError, showToast]);
+
+  useEffect(() => {
+    if (impactError) {
+      showToast({ type: 'error', message: impactError });
+    }
+  }, [impactError, showToast]);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -103,19 +116,43 @@ function ScanPage() {
       </div>
 
       <Card>
-        <h2>Past Analyses ({analyses.length})</h2>
-        {analyses.length === 0 ? (
-          <EmptyState
-            title="No saved analyses yet"
-            description='Click a file node and press "Explain impact" to generate and save an analysis.'
-          />
-        ) : (
-          <div className="analyses-list">
-            {analyses.map((analysis) => (
-              <AnalysisCard key={analysis._id} analysis={analysis} />
-            ))}
-          </div>
-        )}
+        <details className="past-analyses-details">
+          <summary className="past-analyses-summary">
+            <h2>Past Analyses ({analyses.length})</h2>
+          </summary>
+
+          {analyses.length === 0 ? (
+            <EmptyState
+              title="No saved analyses yet"
+              description='Click a file node and press "Explain impact" to generate and save an analysis.'
+            />
+          ) : (
+            <div className="past-analyses-list">
+              {analyses.map((analysis) => {
+                const isLlm = analysis.source === 'llm';
+                const sourceLabel = isLlm ? 'AI generated' : 'Fallback summary (AI unavailable)';
+                return (
+                  <details key={analysis._id} className="past-analysis-item">
+                    <summary className="past-analysis-row">
+                      <code className="mono-path">{analysis.targetFile}</code>
+                      <div className="past-analysis-meta">
+                        {analysis.createdAt && (
+                          <span className="analysis-date">
+                            {new Date(analysis.createdAt).toLocaleString()}
+                          </span>
+                        )}
+                        <Badge variant={isLlm ? 'accent' : 'neutral'}>{sourceLabel}</Badge>
+                      </div>
+                    </summary>
+                    <div className="past-analysis-body">
+                      <AnalysisCard analysis={analysis} />
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+          )}
+        </details>
       </Card>
     </div>
   );
