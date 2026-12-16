@@ -22,7 +22,7 @@ export function stripRootFolder(relativePath, fallbackName) {
 
 /**
  * Filter a FileList/Array of File objects to supported JS/TS files outside
- * ignored directories, returning { validFiles, paths, totalBytes, folderName }.
+ * ignored directories, returning { validFiles, paths, totalBytes, folderName, rawCount }.
  */
 export function filterSelectedFiles(fileList) {
   const files = Array.from(fileList || []);
@@ -32,7 +32,7 @@ export function filterSelectedFiles(fileList) {
   let folderName = '';
 
   for (const file of files) {
-    const rawRel = file.webkitRelativePath || file.name;
+    const rawRel = file._relativePath || file.webkitRelativePath || file.name;
     if (!folderName && rawRel.includes('/')) {
       folderName = rawRel.split('/')[0];
     }
@@ -55,7 +55,68 @@ export function filterSelectedFiles(fileList) {
     totalBytes += file.size;
   }
 
-  return { validFiles, paths, totalBytes, folderName };
+  return { validFiles, paths, totalBytes, folderName, rawCount: files.length };
+}
+
+function readAllDirectoryEntries(dirReader) {
+  return new Promise((resolve, reject) => {
+    const entries = [];
+    function readBatch() {
+      dirReader.readEntries((batch) => {
+        if (batch.length === 0) {
+          resolve(entries);
+        } else {
+          entries.push(...batch);
+          readBatch();
+        }
+      }, reject);
+    }
+    readBatch();
+  });
+}
+
+async function traverseEntry(entry, prefix = '') {
+  if (entry.isFile) {
+    return new Promise((resolve, reject) => {
+      entry.file((file) => {
+        const relPath = prefix ? `${prefix}/${file.name}` : file.name;
+        Object.defineProperty(file, '_relativePath', {
+          value: relPath,
+          configurable: true,
+        });
+        resolve([file]);
+      }, reject);
+    });
+  }
+
+  if (entry.isDirectory) {
+    if (IGNORED_DIRECTORIES.has(entry.name)) {
+      return [];
+    }
+    const nextPrefix = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const entries = await readAllDirectoryEntries(entry.createReader());
+    const nested = await Promise.all(entries.map((child) => traverseEntry(child, nextPrefix)));
+    return nested.flat();
+  }
+
+  return [];
+}
+
+/**
+ * Extract File objects with relative paths from a drag-and-drop DataTransfer.
+ */
+export async function extractDroppedFiles(dataTransfer) {
+  const items = Array.from(dataTransfer?.items || []);
+  const entries = items
+    .map((item) => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
+    .filter(Boolean);
+
+  if (entries.length > 0) {
+    const nested = await Promise.all(entries.map((entry) => traverseEntry(entry)));
+    return nested.flat();
+  }
+
+  return Array.from(dataTransfer?.files || []);
 }
 
 export function formatBytes(bytes) {

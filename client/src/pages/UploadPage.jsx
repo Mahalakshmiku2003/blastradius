@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import apiClient from '../api/client';
 import { useScans } from '../hooks/useScans';
-import { filterSelectedFiles, formatBytes, MAX_UPLOAD_FILES } from '../utils/fileFilter';
+import {
+  extractDroppedFiles,
+  filterSelectedFiles,
+  formatBytes,
+  MAX_UPLOAD_FILES,
+} from '../utils/fileFilter';
 import { Button, Card, ErrorMessage } from '../components/ui';
 import ScanList from '../components/ScanList';
 
+const PREVIEW_FILE_LIMIT = 5;
+
 function UploadPage() {
   const navigate = useNavigate();
+  const folderInputRef = useRef(null);
   const {
     scans,
     loading,
@@ -23,42 +30,29 @@ function UploadPage() {
     refresh,
   } = useScans();
 
-  const [healthStatus, setHealthStatus] = useState('loading');
-  const [healthError, setHealthError] = useState('');
   const [name, setName] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+  const [submittedWithoutFiles, setSubmittedWithoutFiles] = useState(false);
   const [selection, setSelection] = useState({
     hasPicked: false,
+    rawCount: 0,
     validFiles: [],
     paths: [],
     totalBytes: 0,
+    folderName: '',
   });
 
-  useEffect(() => {
-    let isMounted = true;
-    apiClient
-      .get('/health')
-      .then(() => {
-        if (isMounted) setHealthStatus('connected');
-      })
-      .catch((err) => {
-        if (isMounted) {
-          setHealthStatus('error');
-          setHealthError(err.message);
-        }
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  function handleFolderChange(event) {
+  function applyFiles(fileList) {
     setUploadError('');
-    const result = filterSelectedFiles(event.target.files);
+    setSubmittedWithoutFiles(false);
+    const result = filterSelectedFiles(fileList);
     setSelection({
       hasPicked: true,
+      rawCount: result.rawCount,
       validFiles: result.validFiles,
       paths: result.paths,
       totalBytes: result.totalBytes,
+      folderName: result.folderName,
     });
 
     if (!name.trim() && result.folderName) {
@@ -66,13 +60,63 @@ function UploadPage() {
     }
   }
 
+  function handleFolderChange(event) {
+    applyFiles(event.target.files);
+  }
+
+  function handleDropZoneClick() {
+    if (!uploading) {
+      folderInputRef.current?.click();
+    }
+  }
+
+  function handleDropZoneKeyDown(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleDropZoneClick();
+    }
+  }
+
+  function handleDragOver(event) {
+    event.preventDefault();
+    if (!isDragging) {
+      setIsDragging(true);
+    }
+  }
+
+  function handleDragLeave(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsDragging(false);
+    }
+  }
+
+  async function handleDrop(event) {
+    event.preventDefault();
+    setIsDragging(false);
+    if (uploading) {
+      return;
+    }
+
+    const droppedFiles = await extractDroppedFiles(event.dataTransfer);
+    applyFiles(droppedFiles);
+  }
+
   const fileCount = selection.validFiles.length;
+  const noneSelected =
+    (selection.hasPicked && selection.rawCount === 0) ||
+    (submittedWithoutFiles && !selection.hasPicked);
+  const onlyUnsupported = selection.hasPicked && selection.rawCount > 0 && fileCount === 0;
   const tooManyFiles = fileCount > MAX_UPLOAD_FILES;
-  const noValidFiles = selection.hasPicked && fileCount === 0;
   const canSubmit = !uploading && name.trim().length > 0 && fileCount > 0 && !tooManyFiles;
+  const previewPaths = selection.paths.slice(0, PREVIEW_FILE_LIMIT);
+  const remainingCount = Math.max(0, selection.paths.length - PREVIEW_FILE_LIMIT);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!selection.hasPicked || selection.rawCount === 0) {
+      setSubmittedWithoutFiles(true);
+      return;
+    }
     if (!canSubmit) {
       return;
     }
@@ -101,27 +145,14 @@ function UploadPage() {
 
   return (
     <div className="page-stack">
-      <Card>
-        <h1>Upload Project</h1>
-        <p className="subtitle">
-          Select a JS/TS project folder to map its dependency graph and inspect blast radius.
-        </p>
-
-        <div className={`status-banner status-${healthStatus}`}>
-          {healthStatus === 'loading' && 'Checking backend connection...'}
-          {healthStatus === 'connected' && 'Backend connected'}
-          {healthStatus === 'error' && `Backend connection error: ${healthError}`}
-        </div>
-
-        <div className="demo-banner">
-          <div className="demo-banner-copy">
-            <strong>New here?</strong>
-            <p className="demo-description">
-              Explore a pre-built 12-file Express-style sample project with a diamond dependency,
-              circular import, and re-export—no folder upload needed.
-            </p>
-          </div>
-          <div className="demo-banner-actions">
+      <Card className="hero-card">
+        <div className="hero-section">
+          <h1 className="hero-title">See what breaks before you change a file</h1>
+          <p className="hero-subtitle">
+            Map your JS/TS dependency graph, spot circular imports, and measure every file&apos;s
+            blast radius in seconds.
+          </p>
+          <div className="hero-actions">
             <Button
               variant="primary"
               onClick={handleDemoClick}
@@ -132,6 +163,10 @@ function UploadPage() {
             </Button>
           </div>
           <ErrorMessage message={demoError} onRetry={handleDemoClick} />
+        </div>
+
+        <div className="hero-divider" role="separator">
+          <span>or upload your own project</span>
         </div>
 
         <form className="upload-form" onSubmit={handleSubmit}>
@@ -151,28 +186,67 @@ function UploadPage() {
           <div className="form-field">
             <label htmlFor="folder-picker">Project Folder</label>
             <input
+              ref={folderInputRef}
               id="folder-picker"
               type="file"
               webkitdirectory=""
               multiple
               onChange={handleFolderChange}
+              className="sr-only"
+              tabIndex={-1}
             />
+            <div
+              role="button"
+              tabIndex={0}
+              className={`drop-zone ${isDragging ? 'drop-zone-active' : ''}`}
+              onClick={handleDropZoneClick}
+              onKeyDown={handleDropZoneKeyDown}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              aria-label="Drop a JS/TS project folder here, or press Enter to browse"
+            >
+              <p className="drop-zone-title">
+                {isDragging
+                  ? 'Drop folder to scan'
+                  : 'Drag & drop a project folder here, or click to browse'}
+              </p>
+              <p className="drop-zone-hint">
+                Supports .js, .jsx, .ts, .tsx, .mjs, .cjs (ignores node_modules, dist, build, .git)
+              </p>
+            </div>
           </div>
 
-          {selection.hasPicked && (
+          {fileCount > 0 && (
             <div className="file-preview">
-              <strong>{fileCount}</strong> valid JS/TS file{fileCount === 1 ? '' : 's'} selected (
-              {formatBytes(selection.totalBytes)})
+              <div className="file-preview-summary">
+                <strong>{selection.folderName || name || 'Selected folder'}</strong> · {fileCount}{' '}
+                supported file{fileCount === 1 ? '' : 's'} · {formatBytes(selection.totalBytes)}
+              </div>
+              <ul className="file-preview-list">
+                {previewPaths.map((filePath) => (
+                  <li key={filePath}>
+                    <code className="mono-path">{filePath}</code>
+                  </li>
+                ))}
+              </ul>
+              {remainingCount > 0 && (
+                <p className="file-preview-more">and {remainingCount} more file(s)</p>
+              )}
             </div>
           )}
 
-          {noValidFiles && (
-            <ErrorMessage message="No valid JS/TS files found (.js, .jsx, .ts, .tsx, .mjs, .cjs)." />
+          {noneSelected && (
+            <ErrorMessage message="No files selected. Choose or drop a project folder to continue." />
+          )}
+
+          {onlyUnsupported && (
+            <ErrorMessage message="No supported JS/TS files found in that folder (.js, .jsx, .ts, .tsx, .mjs, .cjs)." />
           )}
 
           {tooManyFiles && (
             <ErrorMessage
-              message={`Too many files selected (${fileCount}). Maximum allowed is ${MAX_UPLOAD_FILES}.`}
+              message={`Too many supported files selected (${fileCount}). Maximum allowed is ${MAX_UPLOAD_FILES}.`}
             />
           )}
 
@@ -180,7 +254,7 @@ function UploadPage() {
 
           <div className="form-actions">
             <Button type="submit" variant="primary" loading={uploading} disabled={!canSubmit}>
-              {uploading ? 'Analyzing project...' : 'Analyze Project'}
+              {uploading ? 'Parsing imports...' : 'Analyze Project'}
             </Button>
           </div>
         </form>
