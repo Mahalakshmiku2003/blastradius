@@ -21,6 +21,15 @@ export async function createScan(req, res, next) {
   }
 }
 
+export async function createDemoScan(_req, res, next) {
+  try {
+    const { scan, created } = await scanService.createDemoScan();
+    return res.status(created ? 201 : 200).json(scan);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export async function listScans(_req, res, next) {
   try {
     const scans = await scanService.listScans();

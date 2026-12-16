@@ -6,6 +6,7 @@ import * as scanController from '../controllers/scan.controller.js';
 const router = Router();
 
 router.post('/', uploadFiles, scanController.createScan);
+router.post('/demo', analysisRateLimiter, scanController.createDemoScan);
 router.get('/', scanController.listScans);
 router.get('/:id/impact', scanController.getScanImpact);
 router.post('/:id/analyses', analysisRateLimiter, scanController.createAnalysis);

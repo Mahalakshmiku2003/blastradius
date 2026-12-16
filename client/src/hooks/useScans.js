@@ -7,6 +7,8 @@ export function useScans() {
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [creatingDemo, setCreatingDemo] = useState(false);
+  const [demoError, setDemoError] = useState('');
 
   const fetchScans = useCallback(async () => {
     setLoading(true);
@@ -48,6 +50,20 @@ export function useScans() {
     }
   }, []);
 
+  const createDemoScan = useCallback(async () => {
+    setCreatingDemo(true);
+    setDemoError('');
+    try {
+      const response = await apiClient.post('/scans/demo');
+      return response.data;
+    } catch (err) {
+      setDemoError(err.message);
+      return null;
+    } finally {
+      setCreatingDemo(false);
+    }
+  }, []);
+
   const deleteScan = useCallback(async (id) => {
     setError('');
     try {
@@ -65,7 +81,10 @@ export function useScans() {
     uploading,
     uploadError,
     setUploadError,
+    creatingDemo,
+    demoError,
     createScan,
+    createDemoScan,
     deleteScan,
     refresh: fetchScans,
   };

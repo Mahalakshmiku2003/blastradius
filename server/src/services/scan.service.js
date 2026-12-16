@@ -1,9 +1,16 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Scan } from '../models/Scan.js';
 import { Analysis } from '../models/Analysis.js';
 import { AppError } from '../utils/AppError.js';
 import { sanitizeAndFilterFiles } from '../utils/pathSanitizer.js';
 import { buildGraph, calculateRisk, findCycles, getBlastRadius } from './graph.service.js';
 import { generateImpactSummary } from './ai.service.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEMO_PROJECT_DIR = path.resolve(__dirname, '../../demo-project');
+const DEMO_SCAN_NAME = 'Demo project';
 
 function countLines(content) {
   if (content.length === 0) {
@@ -44,6 +51,38 @@ export async function createScan({ name, files }) {
   });
 
   return scan;
+}
+
+async function readDemoFiles(dir, rootDir = dir) {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const results = [];
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...(await readDemoFiles(fullPath, rootDir)));
+    } else if (entry.isFile()) {
+      const relPath = path.relative(rootDir, fullPath).split(path.sep).join('/');
+      const content = await fs.readFile(fullPath, 'utf8');
+      results.push({ path: relPath, content });
+    }
+  }
+
+  return results;
+}
+
+/**
+ * Return the existing "Demo project" scan if present, or scan server/demo-project/ and save it.
+ */
+export async function createDemoScan() {
+  const existing = await Scan.findOne({ name: DEMO_SCAN_NAME }).lean();
+  if (existing) {
+    return { scan: existing, created: false };
+  }
+
+  const files = await readDemoFiles(DEMO_PROJECT_DIR);
+  const scan = await createScan({ name: DEMO_SCAN_NAME, files });
+  return { scan, created: true };
 }
 
 /**

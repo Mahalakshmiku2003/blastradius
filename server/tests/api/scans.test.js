@@ -334,4 +334,47 @@ describe('Scans API (/api/scans)', () => {
       expect(res.body.message).toContain('File not found');
     });
   });
+
+  describe('POST /api/scans/demo', () => {
+    it('creates the Demo project scan on first call (201) and returns existing scan on second call (200)', async () => {
+      const firstRes = await request(app).post('/api/scans/demo');
+
+      expect(firstRes.status).toBe(201);
+      expect(firstRes.body.name).toBe('Demo project');
+      expect(firstRes.body.stats).toEqual({
+        fileCount: 12,
+        edgeCount: 14,
+        cycleCount: 1,
+      });
+      expect(firstRes.body.skipped).toEqual([]);
+      expect(firstRes.body.cycles).toHaveLength(1);
+      expect(firstRes.body.cycles[0]).toEqual(
+        expect.arrayContaining([
+          'src/services/paymentService.js',
+          'src/services/billingService.js',
+        ])
+      );
+
+      const nodeIds = firstRes.body.nodes.map((n) => n.id);
+      expect(nodeIds).toContain('src/app.js');
+      expect(nodeIds).toContain('src/scripts/seed.js');
+      expect(nodeIds).toContain('src/utils/index.js');
+
+      expect(firstRes.body.edges).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ from: 'src/app.js', to: 'src/routes/users.js' }),
+          expect.objectContaining({ from: 'src/utils/index.js', to: 'src/utils/logger.js' }),
+          expect.objectContaining({
+            from: 'src/services/paymentService.js',
+            to: 'src/services/billingService.js',
+          }),
+        ])
+      );
+
+      const secondRes = await request(app).post('/api/scans/demo');
+      expect(secondRes.status).toBe(200);
+      expect(secondRes.body._id).toBe(firstRes.body._id);
+      expect(await Scan.countDocuments({ name: 'Demo project' })).toBe(1);
+    });
+  });
 });

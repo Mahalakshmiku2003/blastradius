@@ -9,8 +9,19 @@ import ScanList from '../components/ScanList';
 
 function UploadPage() {
   const navigate = useNavigate();
-  const { scans, loading, error, uploading, uploadError, setUploadError, createScan, deleteScan } =
-    useScans();
+  const {
+    scans,
+    loading,
+    error,
+    uploading,
+    uploadError,
+    setUploadError,
+    creatingDemo,
+    demoError,
+    createScan,
+    createDemoScan,
+    deleteScan,
+  } = useScans();
 
   const [healthStatus, setHealthStatus] = useState('loading');
   const [healthError, setHealthError] = useState('');
@@ -77,6 +88,17 @@ function UploadPage() {
     }
   }
 
+  async function handleDemoClick() {
+    if (creatingDemo || uploading) {
+      return;
+    }
+
+    const demoScan = await createDemoScan();
+    if (demoScan?._id) {
+      navigate(`/scans/${demoScan._id}`);
+    }
+  }
+
   return (
     <div className="page-stack">
       <section className="card">
@@ -89,6 +111,28 @@ function UploadPage() {
           {healthStatus === 'loading' && 'Checking backend connection...'}
           {healthStatus === 'connected' && 'Backend connected'}
           {healthStatus === 'error' && `Backend connection error: ${healthError}`}
+        </div>
+
+        <div className="demo-banner">
+          <div className="demo-banner-copy">
+            <strong>New here?</strong>
+            <p className="demo-description">
+              Explore a pre-built 12-file Express-style sample project with a diamond dependency,
+              circular import, and re-export—no folder upload needed.
+            </p>
+          </div>
+          <div className="demo-banner-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleDemoClick}
+              disabled={creatingDemo || uploading}
+            >
+              {creatingDemo ? 'Loading Demo...' : 'Try the demo project'}
+            </button>
+            {creatingDemo && <LoadingSpinner label="Preparing demo project..." />}
+          </div>
+          <ErrorBanner message={demoError} />
         </div>
 
         <form className="upload-form" onSubmit={handleSubmit}>

@@ -89,6 +89,30 @@ body {
   color: #991b1b;
 }
 
+.demo-banner {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.demo-description {
+  margin: 0.25rem 0 0;
+  color: #334155;
+  font-size: 0.92rem;
+}
+
+.demo-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .upload-form {
   display: flex;
   flex-direction: column;
